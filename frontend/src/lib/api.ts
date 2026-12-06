@@ -10,10 +10,8 @@ export interface User {
 
 const TOKEN_KEY = "cc_session_token";
 
-// Backend API URL
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000";
+// Direct backend URL — Render
+const API_BASE_URL = "https://careercompassai-6zqv.onrender.com";
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -49,13 +47,11 @@ export async function apiFetch<T = any>(
     headers.set("Content-Type", "application/json");
   }
 
-  const normalizedBaseUrl = API_BASE_URL.replace(/\/$/, "");
-
   const normalizedPath = path.startsWith("/")
     ? path
     : `/${path}`;
 
-  const url = `${normalizedBaseUrl}${normalizedPath}`;
+  const url = `${API_BASE_URL}${normalizedPath}`;
 
   const res = await fetch(url, {
     ...options,
@@ -70,7 +66,7 @@ export async function apiFetch<T = any>(
       const errJson = await res.json();
       detail = errJson.detail || errJson.message || detail;
     } catch {
-      // Ignore JSON parsing errors
+      // Keep default error
     }
 
     throw new Error(detail);

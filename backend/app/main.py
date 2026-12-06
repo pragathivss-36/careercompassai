@@ -1,10 +1,14 @@
+
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
+
 import app.models  # noqa: F401
+
 from app.routers import (
     applications,
     auth,
@@ -21,7 +25,9 @@ from app.routers import (
     resumes,
     roadmap,
 )
+
 from app.services.job_feed import ensure_demo_jobs_seeded
+
 
 settings = get_settings()
 
@@ -29,11 +35,13 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+
     db = SessionLocal()
     try:
         ensure_demo_jobs_seeded(db)
     finally:
         db.close()
+
     yield
 
 
@@ -44,6 +52,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
@@ -52,6 +62,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# Register API Routers
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(resumes.router)
@@ -68,9 +80,15 @@ app.include_router(notifications.router)
 app.include_router(dashboard.router)
 
 
+# GET Health Check
 @app.get("/api/health")
 def health_check():
-    db_backend = "postgresql" if "postgresql" in settings.DATABASE_URL else "sqlite"
+    db_backend = (
+        "postgresql"
+        if "postgresql" in settings.DATABASE_URL
+        else "sqlite"
+    )
+
     return {
         "status": "ok",
         "app": settings.APP_NAME,
@@ -80,3 +98,9 @@ def health_check():
         "fallback_model": settings.OPENROUTER_FALLBACK_MODEL,
         "email_configured": settings.is_email_configured,
     }
+
+
+# HEAD Health Check (For UptimeRobot)
+@app.head("/api/health")
+def health_check_head():
+    return Response(status_code=200)

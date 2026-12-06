@@ -32,11 +32,17 @@ from app.services.job_feed import ensure_demo_jobs_seeded
 settings = get_settings()
 
 
+# ------------------------------------------
+# APPLICATION LIFESPAN
+# ------------------------------------------
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()
+
     try:
         ensure_demo_jobs_seeded(db)
     finally:
@@ -45,25 +51,48 @@ async def lifespan(app: FastAPI):
     yield
 
 
+# ------------------------------------------
+# FASTAPI APPLICATION
+# ------------------------------------------
+
 app = FastAPI(
     title="CareerCompass AI API",
-    description="Complete AI-Powered Career Development Platform powered by OpenRouter & NVIDIA Nemotron.",
+    description=(
+        "Complete AI-Powered Career Development Platform "
+        "powered by OpenRouter & NVIDIA Nemotron."
+    ),
     version="1.0.0",
     lifespan=lifespan,
 )
 
 
-# CORS Configuration
+# ------------------------------------------
+# CORS CONFIGURATION
+# ------------------------------------------
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+
+    allow_origins=[
+        *settings.cors_origins_list,
+        "https://careercompassai-gamma.vercel.app",
+    ],
+
+    allow_origin_regex=(
+        r"^https://careercompassai-[a-z0-9]+-"
+        r"saiyasaswi98-4682s-projects\.vercel\.app$"
+    ),
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# Register API Routers
+# ------------------------------------------
+# API ROUTERS
+# ------------------------------------------
+
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(resumes.router)
@@ -80,9 +109,13 @@ app.include_router(notifications.router)
 app.include_router(dashboard.router)
 
 
-# GET Health Check
+# ------------------------------------------
+# HEALTH CHECK
+# ------------------------------------------
+
 @app.get("/api/health")
 def health_check():
+
     db_backend = (
         "postgresql"
         if "postgresql" in settings.DATABASE_URL
@@ -100,7 +133,11 @@ def health_check():
     }
 
 
-# HEAD Health Check (For UptimeRobot)
+# ------------------------------------------
+# HEAD HEALTH CHECK
+# ------------------------------------------
+
 @app.head("/api/health")
 def health_check_head():
+
     return Response(status_code=200)

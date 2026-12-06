@@ -1,0 +1,20 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/career-discovery/page": "app/career-discovery/page.js",
+  "/career-gap/page": "app/career-gap/page.js",
+  "/applications/page": "app/applications/page.js",
+  "/chatbot/page": "app/chatbot/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/cover-letter/page": "app/cover-letter/page.js",
+  "/github-analyzer/page": "app/github-analyzer/page.js",
+  "/forgot-password/page": "app/forgot-password/page.js",
+  "/login/page": "app/login/page.js",
+  "/jobs/page": "app/jobs/page.js",
+  "/mock-interview/page": "app/mock-interview/page.js",
+  "/roadmap/page": "app/roadmap/page.js",
+  "/page": "app/page.js",
+  "/resume-analyzer/page": "app/resume-analyzer/page.js",
+  "/onboarding/page": "app/onboarding/page.js",
+  "/settings/page": "app/settings/page.js",
+  "/signup/page": "app/signup/page.js"
+}
